@@ -1,42 +1,82 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hevy Workout Dashboard</title>
-    <!-- Refresh page every 5 minutes -->
-    <meta http-equiv="refresh" content="300">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 20px;
-            background-color: #f8f9fa;
-            color: #222;
-        }
-        h1 {
-            color: #007BFF;
-        }
-        img {
-            max-width: 100%;
-            border: 1px solid #ccc;
-            margin-top: 10px;
-            border-radius: 6px;
-        }
-        p {
-            font-size: 14px;
-            color: #555;
-        }
-        .chart-container {
-            margin-top: 20px;
-        }
-    </style>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
-    <h1>📊 Hevy Workout Dashboard</h1>
-    <p>This dashboard updates data from Hevy every 30 minutes and refreshes automatically every 5 minutes.</p>
+    <header>
+        <h1>Hevy Workout Dashboard</h1>
+        <div class="header-actions">
+            <span class="last-updated" id="lastUpdated">
+                {% if last_updated %}Last updated: {{ last_updated }}{% else %}Loading...{% endif %}
+            </span>
+            <button class="btn btn-outline" id="refreshBtn">Refresh</button>
+            <button class="btn btn-outline" id="themeToggle">Dark Mode</button>
+        </div>
+    </header>
 
-    <div class="chart-container">
-        <h2>Weekly Training Volume</h2>
-        <img src="/static/weekly_trend.png" alt="Weekly Training Volume Chart">
-    </div>
+    <main class="main">
+        <!-- Stats cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">Total Workouts</div>
+                <div class="value" id="statWorkouts">{{ stats.total_workouts or '—' }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Total Volume</div>
+                <div class="value" id="statVolume">
+                    {% if stats.total_volume %}{{ stats.total_volume }} kg{% else %}—{% endif %}
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Last Workout</div>
+                <div class="value value-sm" id="statLast">{{ stats.last_workout or '—' }}</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h2>Weekly Volume Trend</h2>
+                <div class="chart-wrapper">
+                    <canvas id="volumeChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h2>Personal Records</h2>
+                <select id="exerciseSelect">
+                    <option value="">Loading exercises...</option>
+                </select>
+                <div class="chart-wrapper">
+                    <canvas id="prChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent workouts table -->
+        <div class="table-card">
+            <h2>Recent Workouts</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Workout</th>
+                            <th>Volume (kg)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="workoutsBody">
+                        <tr><td colspan="3" class="loading">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/dashboard.js"></script>
 </body>
 </html>
